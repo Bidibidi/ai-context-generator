@@ -1,0 +1,67 @@
+#!/usr/bin/env php
+<?php
+
+declare(declare_types=1);
+
+// Locate the autoloader depending on installation type (local vs global dev)[cite: 3]
+$autoloaderFiles = [
+    __DIR__ . '/../vendor/autoload.php',
+    __DIR__ . '/../../../autoload.php'
+]; 
+
+$autoloadFile = null;
+foreach ($autoloaderFiles as $file) {
+    if (file_exists($file)) {
+        $autoloadFile = $file;
+        break;
+    }
+} 
+
+if (!$autoloadFile) {
+    fwrite(STDERR, "Composer autoloader not found. Please run 'composer install'.\n");
+    exit(1);
+} 
+
+require_once $autoloadFile; 
+use AiContext\Generator;
+
+// --- CAPTURE DYNAMIC TERMINAL ARGUMENTS ---
+// Define short and long options for CLI:
+// -o or --out     : Custom output filename
+// -e or --exclude : Comma-separated directories to skip
+// -x or --ext     : Comma-separated allowed file extensions
+// -d or --dir     : Target directory to scan (defaults to current working directory)
+$options = getopt("o:e:x:d:", ["out:", "exclude:", "ext:", "dir:"]);
+
+$targetDir = $options['d'] ?? $options['dir'] ?? getcwd();
+$outputFile = $options['o'] ?? $options['out'] ?? null;
+$excludes = $options['e'] ?? $options['exclude'] ?? null;
+$extensions = $options['x'] ?? $options['ext'] ?? null;
+
+echo "Scanning directory and mapping codebase...\n"; 
+
+$generator = new Generator();
+
+// Apply dynamic configurations if provided via terminal arguments
+if ($outputFile) {
+    $generator->setOutputFileName($outputFile);
+}
+
+if ($excludes) {
+    // Convert comma-separated string to array and trim whitespace from edges
+    $excludeArray = array_map('trim', explode(',', $excludes));
+    $generator->setExcludedDirs($excludeArray);
+}
+
+if ($extensions) {
+    // Convert comma-separated string to array and trim whitespace from edges
+    $extArray = array_map('trim', explode(',', $extensions));
+    $generator->setAllowedExtensions($extArray);
+}
+
+// Start the context generation process
+$generator->generate($targetDir);
+
+$finalOutputName = $outputFile ?? 'project_context.md';
+echo "Success! '{$finalOutputName}' generated successfully in {$targetDir}.\n";
+exit(0);

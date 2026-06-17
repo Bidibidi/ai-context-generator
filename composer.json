@@ -1,0 +1,22 @@
+{
+  "name": "bidibidi/ai-context-generator",
+  "description": "A lightweight CLI tool to convert project source code into a clean, comment-free Markdown file for AI context optimization.",
+  "type": "library",
+  "license": "MIT",
+  "authors": [
+    {
+      "name": "Bidibidi"
+    }
+  ],
+  "require": {
+    "php": ">=7.4"
+  },
+  "autoload": {
+    "psr-4": {
+      "AiContext\\": "src/"
+    }
+  },
+  "bin": [
+    "bin/ai-context"
+  ]
+}
